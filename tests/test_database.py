@@ -1,39 +1,69 @@
-from unittest.mock import patch
-
+from src.bun import Bun
 from src.database import Database
+from src.ingredient import Ingredient
+from src.ingredient_types import INGREDIENT_TYPE_SAUCE, INGREDIENT_TYPE_FILLING
+from tests import data
 
 
-@patch("src.database.Ingredient")
-@patch("src.database.Bun")
-def test_database_creates_expected_objects(mock_bun, mock_ingredient):
+def test_available_buns_returns_list_of_buns():
     db = Database()
 
-    # Ожидается 3 вызова Bun и 6 вызовов Ingredient
-    assert mock_bun.call_count == 3
-    assert mock_ingredient.call_count == 6
-
-    # Проверяем, что списки совпадают с возвращёнными значениями
-    assert db.buns == [mock_bun.return_value] * 3
-    assert db.ingredients == [mock_ingredient.return_value] * 6
-
-
-@patch("src.database.Ingredient")
-@patch("src.database.Bun")
-def test_available_buns_returns_list_of_buns(mock_bun, mock_ingredient):
-    db = Database()
     buns = db.available_buns()
 
-    assert buns == db.buns
-    assert all(b is mock_bun.return_value for b in buns)
-    assert len(buns) == 3
+    assert isinstance(buns, list)
+    assert all(isinstance(b, Bun) for b in buns)
 
 
-@patch("src.database.Ingredient")
-@patch("src.database.Bun")
-def test_available_ingredients_returns_list_of_ingredients(mock_bun, mock_ingredient):
+def test_available_buns_returns_expected_count():
     db = Database()
+
+    buns = db.available_buns()
+
+    assert len(buns) == data.EXPECTED_BUNS_COUNT
+
+
+def test_available_buns_items_expose_name_and_price():
+    db = Database()
+
+    buns = db.available_buns()
+
+    for bun in buns:
+        assert isinstance(bun.get_name(), str) and bun.get_name() != ""
+        assert bun.get_price() > 0
+
+
+def test_available_ingredients_returns_list_of_ingredients():
+    db = Database()
+
     ingredients = db.available_ingredients()
 
-    assert ingredients == db.ingredients
-    assert all(i is mock_ingredient.return_value for i in ingredients)
-    assert len(ingredients) == 6
+    assert isinstance(ingredients, list)
+    assert all(isinstance(i, Ingredient) for i in ingredients)
+
+
+def test_available_ingredients_returns_expected_count():
+    db = Database()
+
+    ingredients = db.available_ingredients()
+
+    assert len(ingredients) == data.EXPECTED_INGREDIENTS_COUNT
+
+
+def test_available_ingredients_contain_sauce_and_filling_types():
+    db = Database()
+
+    ingredients = db.available_ingredients()
+    types = {i.get_type() for i in ingredients}
+
+    assert INGREDIENT_TYPE_SAUCE in types
+    assert INGREDIENT_TYPE_FILLING in types
+
+
+def test_available_ingredients_items_expose_name_and_price():
+    db = Database()
+
+    ingredients = db.available_ingredients()
+
+    for ing in ingredients:
+        assert isinstance(ing.get_name(), str) and ing.get_name() != ""
+        assert ing.get_price() > 0
